@@ -1,0 +1,9 @@
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  color: #383c4a;
+}
+.text mark {
+  scroll-margin: 80px;
+}

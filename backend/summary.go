@@ -90,6 +90,14 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 55*time.Second)
 	defer cancel()
 	report, err := h.summarize(ctx, input.Text)
+	if errors.Is(err, errLimited) {
+		w.WriteHeader(429)
+		return
+	}
+	if errors.Is(err, errCredentials) {
+		w.WriteHeader(503)
+		return
+	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		w.WriteHeader(504)
 		return

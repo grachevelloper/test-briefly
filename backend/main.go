@@ -14,7 +14,7 @@ var assets embed.FS
 
 func routes() *http.ServeMux {
 	mux := http.NewServeMux()
-	mux.Handle("POST /api/summarize", newHandler(os.Getenv("OPENAI_API_KEY"), os.Getenv("OPENAI_MODEL")))
+	mux.Handle("POST /api/summarize", configuredHandler())
 	files, _ := fs.Sub(assets, "dist")
 	mux.Handle("GET /", http.FileServerFS(files))
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })

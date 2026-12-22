@@ -47,18 +47,17 @@ func TestNIM(t *testing.T) {
 	}
 }
 func TestProviderIsolation(t *testing.T) {
-	t.Setenv("OPENAI_API_KEY", "unused")
-	t.Setenv("NVIDIA_API_KEY", "")
-	t.Setenv("APIRF_API_KEY", "")
-	for _, provider := range []string{"", "apirf", "nvidia", "invalid"} {
-		t.Setenv("LLM_PROVIDER", provider)
+	t.Setenv("AI_API_KEY", "  ")
+	for _, provider := range []string{"", "nvidia", "apirf", "openai"} {
+		t.Setenv("AI_PROVIDER", provider)
 		if configuredHandler().summarize != nil {
-			t.Fatal("unexpected fallback", provider)
+			t.Fatal("missing key accepted", provider)
 		}
 	}
-	t.Setenv("LLM_PROVIDER", "openai")
-	if configuredHandler().summarize == nil {
-		t.Fatal("explicit OpenAI unavailable")
+	t.Setenv("AI_API_KEY", "test")
+	t.Setenv("AI_PROVIDER", "invalid")
+	if configuredHandler().summarize != nil {
+		t.Fatal("unexpected fallback")
 	}
 }
 func TestMissingFields(t *testing.T) {

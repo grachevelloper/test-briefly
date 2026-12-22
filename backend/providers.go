@@ -13,24 +13,25 @@ const apirfDefault = "deepseek-flash"
 
 // Never fall back to another provider: transcripts and keys must stay on the selected route.
 func configuredHandler() *handler {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("LLM_PROVIDER"))) {
+	provider := strings.ToLower(strings.TrimSpace(os.Getenv("AI_PROVIDER")))
+	key := strings.TrimSpace(os.Getenv("AI_API_KEY"))
+	model := strings.TrimSpace(os.Getenv("AI_MODEL"))
+	if key == "" {
+		return &handler{}
+	}
+	switch provider {
 	case "openai":
-		return newHandler(os.Getenv("OPENAI_API_KEY"), os.Getenv("OPENAI_MODEL"))
+		return newHandler(key, model)
 	case "", "apirf":
-		return promptHandler("APIRF", apirfEndpoint, apirfDefault)
+		return promptHandler(apirfEndpoint, key, model, apirfDefault)
 	case "nvidia":
-		return promptHandler("NVIDIA", nimEndpoint, nimDefault)
+		return promptHandler(nimEndpoint, key, model, nimDefault)
 	default:
 		return &handler{}
 	}
 }
 
-func promptHandler(provider, endpoint, defaultModel string) *handler {
-	key := strings.TrimSpace(os.Getenv(provider + "_API_KEY"))
-	if key == "" {
-		return &handler{}
-	}
-	model := strings.TrimSpace(os.Getenv(provider + "_MODEL"))
+func promptHandler(endpoint, key, model, defaultModel string) *handler {
 	if model == "" {
 		model = defaultModel
 	}

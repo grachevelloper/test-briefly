@@ -25,7 +25,7 @@ func TestNIM(t *testing.T) {
 			body := `{"choices":[{"finish_reason":"stop","message":{"content":"{\"title\":\"Тема\",\"summary\":\"Итог\",\"tasks\":[]}"}}]}`
 			return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body))}, nil
 		})}
-		result, err := nvidia(client, "nvidia-test", nimDefault)(context.Background(), "Встреча")
+		result, err := promptChat(client, nimEndpoint, "nvidia-test", nimDefault)(context.Background(), "Встреча")
 		switch status {
 		case 200:
 			if err != nil || !result.valid("Встреча") {
@@ -49,7 +49,8 @@ func TestNIM(t *testing.T) {
 func TestProviderIsolation(t *testing.T) {
 	t.Setenv("OPENAI_API_KEY", "unused")
 	t.Setenv("NVIDIA_API_KEY", "")
-	for _, provider := range []string{"", "nvidia", "invalid"} {
+	t.Setenv("APIRF_API_KEY", "")
+	for _, provider := range []string{"", "apirf", "nvidia", "invalid"} {
 		t.Setenv("LLM_PROVIDER", provider)
 		if configuredHandler().summarize != nil {
 			t.Fatal("unexpected fallback", provider)

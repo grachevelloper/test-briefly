@@ -1,0 +1,9 @@
+**
+!frontend/
+!frontend/**
+!backend/
+!backend/**
+frontend/node_modules
+backend/dist
+backend/briefly
+**/.env*

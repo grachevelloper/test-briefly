@@ -3,10 +3,6 @@ services:
     build: .
     ports: ["127.0.0.1:8080:8080"]
     environment:
-      LLM_PROVIDER: ${LLM_PROVIDER:-apirf}
-      APIRF_API_KEY: ${APIRF_API_KEY:-}
-      APIRF_MODEL: ${APIRF_MODEL:-deepseek-flash}
-      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
-      NVIDIA_MODEL: ${NVIDIA_MODEL:-nvidia/nemotron-3.5-super-vl-120b-a12b}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4}
+      AI_PROVIDER: ${AI_PROVIDER:-apirf}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}

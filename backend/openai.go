@@ -44,6 +44,7 @@ func openAI(client *http.Client, key, model string) service {
 	}
 }
 
+var errQuota = errors.New("provider payment required")
 var errLimited = errors.New("provider rate limit")
 var errCredentials = errors.New("provider credentials rejected")
 
@@ -63,6 +64,8 @@ func chat(ctx context.Context, client *http.Client, endpoint, key string, payloa
 	switch resp.StatusCode {
 	case 401, 403:
 		return result, errCredentials
+	case 402:
+		return result, errQuota
 	case 429:
 		return result, errLimited
 	case 200:

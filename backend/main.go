@@ -7,6 +7,9 @@ import (
 	"net/http"
 	"os"
 	"time"
+
+	"test-briefly/internal/ai"
+	"test-briefly/internal/httpapi"
 )
 
 //go:embed dist
@@ -14,7 +17,7 @@ var assets embed.FS
 
 func routes() *http.ServeMux {
 	mux := http.NewServeMux()
-	mux.Handle("POST /api/summarize", configuredHandler())
+	mux.Handle("POST /api/summarize", httpapi.NewHandler(ai.FromEnv(http.DefaultClient)))
 	files, _ := fs.Sub(assets, "dist")
 	mux.Handle("GET /", http.FileServerFS(files))
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })

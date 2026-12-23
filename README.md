@@ -73,9 +73,9 @@ docker compose up --build
 
 ## Как это работает
 
-1. **[Интерфейс](frontend/src/app/App.tsx)** на React и TypeScript связывает [редактор](frontend/src/editor), [историю](frontend/src/history) и [отчёт](frontend/src/report). TanStack Query отслеживает загрузку и ошибки. Повторный запрос запускает пользователь, чтобы не расходовать квоту автоматически.
+1. **[Интерфейс](frontend/src/App.tsx)** на React и TypeScript связывает [редактор](frontend/src/components/TranscriptEditor), [историю](frontend/src/components/HistoryDrawer) и [отчёт](frontend/src/components/MeetingReport). В [хуках](frontend/src/hooks) собрана логика работы с [API](frontend/src/api) и [локальным хранилищем](frontend/src/storage). TanStack Query отслеживает загрузку и ошибки. Повторный запрос запускает пользователь, чтобы не расходовать квоту автоматически.
 2. **[Сервер на Go](backend/main.go)** отдаёт собранный интерфейс через `go:embed` и принимает `POST /api/summarize`. Поэтому для запуска нужен один контейнер, а ключ остаётся на сервере.
-3. **[Клиент модели](backend/internal/ai)** отправляет расшифровку отдельно от инструкции и запрашивает JSON. [Сервер](backend/internal/meeting/report.go) сверяет цитаты, имена и сроки с исходным текстом. [Клиент](frontend/src/meeting) проверяет структуру ответа через Zod.
+3. **[Клиент модели](backend/internal/ai)** отправляет расшифровку отдельно от инструкции и запрашивает JSON. [Сервер](backend/internal/meeting/report.go) сверяет цитаты, имена и сроки с исходным текстом. [Клиент](frontend/src/models) проверяет структуру ответа через Zod.
 4. **История** хранится в IndexedDB текущего браузера. Сохранённый отчёт можно открыть без обращения к модели и скачать в Markdown.
 
 > [!NOTE]

@@ -21,10 +21,15 @@ test("source and history survive a reload", async ({ page }) => {
   await page.getByText("Создать резюме").click();
   await page.getByText("Источник ↗").click();
   await expect(page.locator("mark")).toHaveText("Аня подготовит макет");
-  await expect(page.locator("#history .qty")).toHaveText("1");
+  await expect(page.getByRole("button", { name: /История/ })).toContainText(
+    "1",
+  );
   await page.reload();
-  await page.locator("#history").click();
-  await page.locator(".entry .open").click();
+  await page.getByRole("button", { name: /История/ }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Релиз/ })
+    .click();
   await expect(
     page.getByText("Подготовить макет", { exact: true }),
   ).toBeVisible();

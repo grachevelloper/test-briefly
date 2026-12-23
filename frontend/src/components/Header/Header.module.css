@@ -1,0 +1,35 @@
+.header {
+  border-bottom: 1px solid var(--line);
+}
+.content {
+  height: 74px;
+  gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  font:
+    bold 36px/0.95 Georgia,
+    serif;
+  letter-spacing: -2.5px;
+  gap: 0;
+  padding: 0 3px 4px 0;
+}
+.brand i {
+  font-style: normal;
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .content {
+    height: 62px;
+    gap: 5px;
+  }
+  .brand {
+    font-size: 30px;
+  }
+}
+@media (max-width: 355px) {
+  .brand {
+    font-size: 25px;
+  }
+}

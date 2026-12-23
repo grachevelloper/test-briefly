@@ -1,0 +1,31 @@
+button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+  font-weight: 700;
+  font-size: 14px;
+}
+button.primary:hover {
+  background: var(--green);
+}
+.flat {
+  border: none;
+  background: none;
+  padding: 7px;
+  color: var(--mut);
+}
+.flat:hover {
+  background: #e8efea;
+  color: var(--green);
+}
+@media (max-width: 760px) {
+  button.primary {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@media (max-width: 355px) {
+  header button.primary {
+    padding: 8px 4px;
+  }
+}

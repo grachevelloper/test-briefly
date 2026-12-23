@@ -1,0 +1,70 @@
+.left {
+  padding-right: clamp(18px, 3vw, 48px);
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.talk {
+  max-height: max(465px, calc(100vh - 325px));
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-right: 3px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  color: #383c4a;
+}
+.talk mark {
+  scroll-margin: 80px;
+  color: inherit;
+  background: #c8efd3;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 2px 0;
+}
+.head {
+  height: 75px;
+  gap: 12px;
+}
+@media (max-width: 940px) {
+  .head {
+    gap: 7px;
+  }
+  .head h2 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 760px) {
+  .head {
+    height: 62px;
+  }
+}
+.return {
+  display: none;
+}
+@media (max-width: 940px) {
+  .left {
+    padding-right: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .left {
+    padding: 0;
+    border: 0;
+    border-top: 2px solid var(--ink);
+    margin-top: 24px;
+  }
+  .talk {
+    max-height: none;
+    overflow: visible;
+  }
+  .head .edit {
+    font-size: 12px;
+  }
+  .return {
+    display: flex;
+    color: var(--green);
+    font-size: 12px;
+    padding: 5px 0;
+    margin-top: 7px;
+  }
+}

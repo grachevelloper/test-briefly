@@ -1,0 +1,126 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #131628;
+  --mut: #5b5f73;
+  --accent: #0f8a44;
+  --green: #096932;
+  --paper: #f0f9f2;
+  --line: #dedfe2;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: white;
+  font:
+    15px/1.53 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+}
+::selection {
+  background: #b6edc4;
+}
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+  background: white;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition: background 0.16s;
+  white-space: nowrap;
+}
+button:hover,
+select:hover {
+  background: #f3f5f3;
+}
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.shell {
+  width: min(1240px, 91%);
+  margin: auto;
+}
+.row,
+button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(29px, 3.35vw, 47px);
+  letter-spacing: -0.049em;
+  line-height: 1.04;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+em {
+  color: var(--accent);
+  font-style: normal;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.7px;
+  line-height: 1.24;
+  font-weight: 750;
+}
+.notice {
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.5;
+}
+svg {
+  flex: none;
+}
+html {
+  scrollbar-gutter: stable;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 940px) {
+  .shell {
+    width: 94%;
+  }
+}
+@media (max-width: 760px) {
+  .shell {
+    width: calc(100% - 32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

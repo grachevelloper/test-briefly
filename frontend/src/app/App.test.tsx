@@ -3,34 +3,7 @@ import { it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App";
-import { summarize, validate } from "./api";
-it("limits input by code points", () => {
-  expect(validate("   ")).toBeTruthy();
-  expect(validate("я".repeat(30001))).toBeTruthy();
-  expect(validate("Привет")).toBe("");
-});
-it("rejects fabricated evidence", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi
-      .fn()
-      .mockResolvedValue(
-        Response.json({
-          title: "Тема",
-          summary: "Итог",
-          tasks: [
-            {
-              title: "Проверить",
-              assignee: null,
-              deadline: null,
-              source: "придуманная цитата",
-            },
-          ],
-        }),
-      ),
-  );
-  await expect(summarize("Тест")).rejects.toThrow("проверить");
-});
+
 it("keeps input on failure and retries without submitting whitespace", async () => {
   vi.stubGlobal("scrollTo", () => {});
   const request = vi

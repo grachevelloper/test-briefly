@@ -1,20 +1,28 @@
 import { useState, useRef } from "react";
-import { markdown, type Meeting } from "./api";
+import type { Meeting } from "../meeting/model";
+import { toMarkdown } from "./markdown";
 import css from "./Report.module.css";
-export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
+
+export function Report({
+  meeting,
+  edit,
+}: {
+  meeting: Meeting;
+  edit: () => void;
+}) {
   const [selected, select] = useState<number | null>(null);
   const [filter, setFilter] = useState("");
   const [status, setStatus] = useState("");
   const quote = useRef<HTMLElement>(null);
-  const active = selected === null ? null : m.tasks[selected];
-  const offset = active ? m.text.indexOf(active.source) : 0;
-  const owner = (t: Meeting["tasks"][number]) =>
-    t.assignee ?? "Без исполнителя";
-  const tasks = m.tasks
-    .map((t, i) => ({ ...t, i }))
-    .filter((t) => !filter || owner(t) === filter);
-  function focus(i: number) {
-    select(i);
+  const active = selected === null ? null : meeting.tasks[selected];
+  const offset = active ? meeting.text.indexOf(active.source) : 0;
+  const owner = (task: Meeting["tasks"][number]) =>
+    task.assignee ?? "Без исполнителя";
+  const tasks = meeting.tasks
+    .map((task, index) => ({ ...task, index }))
+    .filter((task) => !filter || owner(task) === filter);
+  function focus(index: number) {
+    select(index);
     requestAnimationFrame(() =>
       quote.current?.scrollIntoView({ block: "nearest" }),
     );
@@ -29,15 +37,15 @@ export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
     setTimeout(() => setStatus(""), 2000);
   }
   function download() {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([markdown(m)], { type: "text/markdown" }),
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([toMarkdown(meeting)], { type: "text/markdown" }),
     );
-    a.download = m.title + ".md";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    link.download = meeting.title + ".md";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
-  const words = m.title.split(" ");
+  const words = meeting.title.split(" ");
   return (
     <>
       <div className="hero">
@@ -46,14 +54,16 @@ export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
             {words.slice(0, -1).join(" ")} <em>{words.at(-1)}</em>
           </h1>
           <div className="meta">
-            {new Date(m.date).toLocaleString("ru", {
+            {new Date(meeting.date).toLocaleString("ru", {
               dateStyle: "long",
               timeStyle: "short",
             })}
           </div>
         </div>
         <div className="actions">
-          <button onClick={() => copy(markdown(m))}>Копировать итоги</button>
+          <button onClick={() => copy(toMarkdown(meeting))}>
+            Копировать итоги
+          </button>
           <button onClick={download}>Скачать .md</button>
         </div>
       </div>
@@ -68,7 +78,7 @@ export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
           <div className={"talk " + css.text}>
             {active ? (
               <>
-                {m.text.slice(0, offset)}
+                {meeting.text.slice(0, offset)}
                 <mark ref={quote}>{active.source}</mark>
                 <button
                   className="return flat"
@@ -78,10 +88,10 @@ export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
                 >
                   ↑ К задаче
                 </button>
-                {m.text.slice(offset + active.source.length)}
+                {meeting.text.slice(offset + active.source.length)}
               </>
             ) : (
-              m.text
+              meeting.text
             )}
           </div>
         </section>
@@ -89,13 +99,13 @@ export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
           <div className="row head">
             <h2>Резюме встречи</h2>
           </div>
-          <p className={"summary " + css.text}>{m.summary}</p>
+          <p className={"summary " + css.text}>{meeting.summary}</p>
           <div className="tasks">
             <div className="row head">
               <h2>Задачи</h2>
               <span className="count">{tasks.length}</span>
               <span className="grow" />
-              {m.tasks.length > 0 && (
+              {meeting.tasks.length > 0 && (
                 <select
                   id="filter"
                   aria-label="Исполнитель"
@@ -106,8 +116,8 @@ export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
                   }}
                 >
                   <option value="">Все исполнители</option>
-                  {[...new Set(m.tasks.map(owner))].map((n) => (
-                    <option key={n}>{n}</option>
+                  {[...new Set(meeting.tasks.map(owner))].map((name) => (
+                    <option key={name}>{name}</option>
                   ))}
                 </select>
               )}
@@ -115,27 +125,29 @@ export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
             {tasks.length === 0 && (
               <p className="notice">На встрече задачи не обсуждали.</p>
             )}
-            {tasks.map((t) => (
+            {tasks.map((task) => (
               <article
-                key={t.i}
-                className={"task " + (selected === t.i ? "active" : "")}
-                onClick={() => focus(t.i)}
+                key={task.index}
+                className={"task " + (selected === task.index ? "active" : "")}
+                onClick={() => focus(task.index)}
               >
-                <span className="num">{String(t.i + 1).padStart(2, "0")}</span>
+                <span className="num">
+                  {String(task.index + 1).padStart(2, "0")}
+                </span>
                 <div className="grow">
-                  <h3>{t.title}</h3>
+                  <h3>{task.title}</h3>
                   <div className="by">
-                    {t.assignee && (
+                    {task.assignee && (
                       <span>
                         <i className="dot" />
-                        {t.assignee}
+                        {task.assignee}
                       </span>
                     )}
-                    {t.deadline && <span>{t.deadline}</span>}
+                    {task.deadline && <span>{task.deadline}</span>}
                     <button
-                      id={"task" + t.i}
+                      id={"task" + task.index}
                       className="source"
-                      aria-pressed={selected === t.i}
+                      aria-pressed={selected === task.index}
                     >
                       Источник ↗
                     </button>
@@ -147,7 +159,7 @@ export function Report({ m, edit }: { m: Meeting; edit: () => void }) {
                   onClick={(e) => {
                     e.stopPropagation();
                     copy(
-                      [t.assignee, t.title, t.deadline]
+                      [task.assignee, task.title, task.deadline]
                         .filter(Boolean)
                         .join(" — "),
                     );

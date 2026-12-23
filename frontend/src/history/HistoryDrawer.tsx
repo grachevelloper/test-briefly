@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
-import type { Meeting } from "./api";
-import type { useHistory } from "./history";
+import type { Meeting } from "../meeting/model";
+import type { useHistory } from "./useHistory";
+
 type Props = {
   history: ReturnType<typeof useHistory>;
   current?: string;
   disabled: boolean;
-  open: (m: Meeting) => void;
+  open: (meeting: Meeting) => void;
   reset: () => void;
 };
 export function HistoryDrawer({
@@ -44,24 +45,29 @@ export function HistoryDrawer({
     Вчера: [],
     Ранее: [],
   };
-  for (const m of history.items) {
+  for (const meeting of history.items) {
     if (
-      ![m.title, m.summary, m.text, ...m.tasks.map((t) => t.title)]
+      ![
+        meeting.title,
+        meeting.summary,
+        meeting.text,
+        ...meeting.tasks.map((task) => task.title),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase())
     )
       continue;
-    const date = new Date(m.date).toDateString();
+    const date = new Date(meeting.date).toDateString();
     groups[
       date === today.toDateString()
         ? "Сегодня"
         : date === yesterday.toDateString()
           ? "Вчера"
           : "Ранее"
-    ].push(m);
+    ].push(meeting);
   }
-  const item = history.items.find((m) => m.id === menu?.id);
+  const item = history.items.find((meeting) => meeting.id === menu?.id);
   return (
     <>
       <button
@@ -145,39 +151,39 @@ export function HistoryDrawer({
               rows.length > 0 && (
                 <section key={label}>
                   <h3>{label}</h3>
-                  {rows.map((m) => (
+                  {rows.map((meeting) => (
                     <div
-                      key={m.id}
+                      key={meeting.id}
                       className={
-                        "entry row " + (current === m.id ? "here" : "")
+                        "entry row " + (current === meeting.id ? "here" : "")
                       }
                     >
                       <button
                         className="open grow"
                         onClick={() => {
-                          open(m);
+                          open(meeting);
                           close();
                         }}
                       >
-                        {m.title}
+                        {meeting.title}
                         <small>
-                          {new Date(m.date).toLocaleString("ru", {
+                          {new Date(meeting.date).toLocaleString("ru", {
                             timeStyle: "short",
                             dateStyle: label === "Ранее" ? "short" : undefined,
                           })}{" "}
-                          · Задач — {m.tasks.length}
+                          · Задач — {meeting.tasks.length}
                         </small>
                       </button>
                       <button
-                        aria-label={"Действия — " + m.title}
+                        aria-label={"Действия — " + meeting.title}
                         className="flat moreButton"
                         onClick={(e) => {
-                          rename(m.title);
+                          rename(meeting.title);
                           setMenu(
-                            menu?.id === m.id
+                            menu?.id === meeting.id
                               ? undefined
                               : {
-                                  id: m.id,
+                                  id: meeting.id,
                                   mode: "menu",
                                   top: Math.max(
                                     8,

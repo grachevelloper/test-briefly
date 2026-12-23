@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import type { Meeting } from "./api";
+import type { Meeting } from "../meeting/model";
+
 function connect() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open("briefly", 1);
@@ -9,7 +9,7 @@ function connect() {
     request.onerror = () => reject(request.error);
   });
 }
-async function records(action?: Meeting | string) {
+export async function records(action?: Meeting | string) {
   const db = await connect();
   try {
     return await new Promise<Meeting[]>((resolve, reject) => {
@@ -25,22 +25,4 @@ async function records(action?: Meeting | string) {
   } finally {
     db.close();
   }
-}
-export function useHistory() {
-  const [items, setItems] = useState<Meeting[]>([]);
-  const [warning, warn] = useState("");
-  async function refresh(action?: Meeting | string) {
-    try {
-      setItems(await records(action));
-      warn("");
-      return true;
-    } catch {
-      warn("Браузер не разрешил доступ к истории. Изменения не сохранены.");
-      return false;
-    }
-  }
-  useEffect(() => {
-    void refresh();
-  }, []);
-  return { items, refresh, warning };
 }

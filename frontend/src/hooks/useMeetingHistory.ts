@@ -4,19 +4,36 @@ import { records } from "@/storage/meetingStorage";
 
 export function useMeetingHistory() {
   const [items, setItems] = useState<Meeting[]>([]);
-  const [warning, warn] = useState("");
-  async function refresh(action?: Meeting | string) {
+  const [warning, setWarning] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    records().then(
+      (meetings) => {
+        if (!cancelled) setItems(meetings);
+      },
+      () => {
+        if (!cancelled) setWarning("Не удалось загрузить историю встреч.");
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function refresh(action: Meeting | string) {
     try {
-      setItems(await records(action));
-      warn("");
+      const meetings = await records(action);
+      setItems(meetings);
+      setWarning("");
       return true;
     } catch {
-      warn("Браузер не разрешил доступ к истории. Изменения не сохранены.");
+      setWarning(
+        "Браузер не разрешил доступ к истории. Изменения не сохранены.",
+      );
       return false;
     }
   }
-  useEffect(() => {
-    void refresh();
-  }, []);
+
   return { items, refresh, warning };
 }

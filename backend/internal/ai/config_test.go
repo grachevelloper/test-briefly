@@ -1,4 +1,4 @@
-package main
+package ai
 
 import (
 	"context"
@@ -11,19 +11,17 @@ import (
 
 func TestAIConfiguration(t *testing.T) {
 	t.Setenv("AI_API_KEY", "test-key")
-	old := http.DefaultClient
-	t.Cleanup(func() { http.DefaultClient = old })
 	for _, tc := range []struct{ provider, model, want, url string }{
-		{"", "", "deepseek-flash", apirfEndpoint},
-		{"apirf", "custom", "custom", apirfEndpoint},
+		{"", "", "deepseek-flash", "https://apirf.ru/api/v1/chat/completions"},
+		{"apirf", "custom", "custom", "https://apirf.ru/api/v1/chat/completions"},
 		{"abhibots", "", "claude-sonnet-5-6", "https://opus.abhibots.com/v1/chat/completions"},
-		{"abhibots", "custom", "custom", abhiEndpoint},
-		{"nvidia", "", nimDefault, nimEndpoint},
+		{"abhibots", "custom", "custom", "https://opus.abhibots.com/v1/chat/completions"},
+		{"nvidia", "", "nvidia/nemotron-3.5-super-vl-120b-a12b", "https://integrate.api.nvidia.com/v1/chat/completions"},
 		{"openai", "", "gpt-5.4", "https://api.openai.com/v1/chat/completions"},
 	} {
 		t.Setenv("AI_PROVIDER", tc.provider)
 		t.Setenv("AI_MODEL", tc.model)
-		http.DefaultClient = &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
+		client := &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
 			var req struct {
 				Model    string
 				Messages []struct{ Role, Content string }
@@ -33,8 +31,23 @@ func TestAIConfiguration(t *testing.T) {
 			}
 			return &http.Response{StatusCode: 402, Body: io.NopCloser(strings.NewReader(""))}, nil
 		})}
-		if _, err := configuredHandler().summarize(context.Background(), "Встреча"); err != errQuota {
+		if _, err := FromEnv(client)(context.Background(), "Встреча"); err != ErrQuota {
 			t.Fatal(err)
 		}
+	}
+}
+
+func TestProviderIsolation(t *testing.T) {
+	t.Setenv("AI_API_KEY", "  ")
+	for _, provider := range []string{"", "nvidia", "apirf", "openai", "abhibots"} {
+		t.Setenv("AI_PROVIDER", provider)
+		if FromEnv(http.DefaultClient) != nil {
+			t.Fatal("missing key accepted", provider)
+		}
+	}
+	t.Setenv("AI_API_KEY", "test")
+	t.Setenv("AI_PROVIDER", "invalid")
+	if FromEnv(http.DefaultClient) != nil {
+		t.Fatal("unexpected fallback")
 	}
 }

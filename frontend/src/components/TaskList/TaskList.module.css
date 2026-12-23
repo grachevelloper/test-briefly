@@ -1,0 +1,125 @@
+.tasks {
+  border-top: 1px solid var(--line);
+}
+.tasks .head {
+  height: 71px;
+}
+.count {
+  color: var(--green);
+  font: 600 13px var(--mono);
+  background: var(--paper);
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.filter {
+  padding: 6px 9px;
+  border-color: transparent;
+  color: var(--mut);
+  font-size: 13px;
+  max-width: 48%;
+}
+.task {
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: flex-start;
+  padding: 17px 9px 17px 12px;
+  gap: 13px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  transition: background 0.2s;
+}
+.task:hover {
+  background: #f8faf8;
+}
+.task.active {
+  background: var(--paper);
+  border-left-color: var(--accent);
+  border-top-color: transparent;
+  border-radius: 3px;
+}
+.num {
+  font: 600 13px var(--mono);
+  color: var(--mut);
+  font-size: 13px;
+  letter-spacing: 0;
+  line-height: 22px;
+}
+.active .num {
+  color: var(--green);
+}
+.task h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.22px;
+  font-weight: 600;
+}
+.by {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--mut);
+  margin-top: 9px;
+  row-gap: 5px;
+  overflow-wrap: anywhere;
+}
+.by span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.by .source {
+  color: var(--green);
+  font-size: 12px;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  gap: 5px;
+  font-weight: 600;
+}
+.source:hover {
+  text-decoration: underline;
+}
+.by .dot {
+  width: 7px;
+  height: 7px;
+  background: #848c83;
+  border-radius: 50%;
+}
+.active .dot {
+  background: var(--accent);
+}
+.task > .copy {
+  margin-top: -4px;
+}
+.head {
+  gap: 12px;
+}
+@media (max-width: 940px) {
+  .head {
+    gap: 7px;
+  }
+  .head h2 {
+    font-size: 19px;
+  }
+  .task {
+    padding-left: 7px;
+    gap: 8px;
+  }
+  .by {
+    column-gap: 9px;
+  }
+}
+@media (max-width: 760px) {
+  .task h3 {
+    font-size: 15px;
+  }
+  .task {
+    scroll-margin: 20px;
+  }
+  .task > .copy {
+    padding: 6px;
+  }
+}

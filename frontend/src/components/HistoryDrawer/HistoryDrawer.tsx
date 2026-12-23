@@ -1,20 +1,26 @@
 import { useRef, useState } from "react";
-import type { Meeting } from "./api";
-import type { useHistory } from "./history";
-type Props = {
-  history: ReturnType<typeof useHistory>;
+import { Button } from "@/components/ui/Button";
+import { groupMeetings } from "@/utils/groupMeetings";
+import type { Meeting } from "@/models/meeting";
+import type { useMeetingHistory } from "@/hooks/useMeetingHistory";
+import styles from "./HistoryDrawer.module.css";
+
+export type HistoryDrawerProps = {
+  history: ReturnType<typeof useMeetingHistory>;
   current?: string;
   disabled: boolean;
-  open: (m: Meeting) => void;
+  open: (meeting: Meeting) => void;
   reset: () => void;
 };
+
 export function HistoryDrawer({
   history,
   current,
   disabled,
   open,
   reset,
-}: Props) {
+}: HistoryDrawerProps) {
+  const entries = useRef<HTMLDivElement>(null);
   const drawer = useRef<HTMLDialogElement>(null);
   const [query, search] = useState("");
   const [menu, setMenu] = useState<{
@@ -25,56 +31,32 @@ export function HistoryDrawer({
   const [title, rename] = useState("");
   function close() {
     const el = drawer.current!;
-    el.classList.remove("visible");
-    el.classList.add("closing");
+    el.classList.remove(styles.visible);
+    el.classList.add(styles.closing);
     setTimeout(
       () => {
         el.close();
-        el.classList.remove("closing");
+        el.classList.remove(styles.closing);
         setMenu(undefined);
       },
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 230,
     );
   }
-  const today = new Date(),
-    yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  const groups: Record<string, Meeting[]> = {
-    Сегодня: [],
-    Вчера: [],
-    Ранее: [],
-  };
-  for (const m of history.items) {
-    if (
-      ![m.title, m.summary, m.text, ...m.tasks.map((t) => t.title)]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase())
-    )
-      continue;
-    const date = new Date(m.date).toDateString();
-    groups[
-      date === today.toDateString()
-        ? "Сегодня"
-        : date === yesterday.toDateString()
-          ? "Вчера"
-          : "Ранее"
-    ].push(m);
-  }
-  const item = history.items.find((m) => m.id === menu?.id);
+  const groups = groupMeetings(history.items, query);
+  const item = history.items.find((meeting) => meeting.id === menu?.id);
   return (
     <>
-      <button
-        id="history"
+      <Button
+        className={styles.history}
         disabled={disabled}
         aria-haspopup="dialog"
         onClick={() => {
           search("");
           const el = drawer.current!;
           el.showModal();
-          el.querySelector("#entries")!.scrollTop = 0;
+          if (entries.current) entries.current.scrollTop = 0;
           void el.offsetWidth;
-          el.classList.add("visible");
+          el.classList.add(styles.visible);
         }}
       >
         <svg
@@ -88,12 +70,12 @@ export function HistoryDrawer({
           <path d="M3 4H21V20H3Z M9 4V20" />
         </svg>
         <span>
-          История<span className="wideLabel"> встреч</span>
+          История<span className={styles.wideLabel}> встреч</span>
         </span>
-        <span className="qty">{history.items.length}</span>
-      </button>
+        <span className={styles.qty}>{history.items.length}</span>
+      </Button>
       <dialog
-        id="drawer"
+        className={styles.drawer}
         ref={drawer}
         aria-label="История встреч"
         onCancel={(e) => {
@@ -107,23 +89,23 @@ export function HistoryDrawer({
             e.clientX >= drawer.current.getBoundingClientRect().right
           )
             close();
-          else if (!(e.target as Element).closest(".options,.moreButton"))
+          else if (!(e.target as Element).closest("[data-history-menu]"))
             setMenu(undefined);
         }}
       >
-        <div className="drawerHead">
+        <div className={styles.drawerHead}>
           <div className="row">
             <h2 className="grow">История встреч</h2>
-            <button
-              className="flat"
-              id="close"
+            <Button
+              variant="flat"
+
               aria-label="Закрыть"
               onClick={close}
             >
               ✕
-            </button>
+            </Button>
           </div>
-          <label className="find row">
+          <label className={styles.find + " row"}>
             <input
               type="search"
               placeholder="Поиск по встречам и задачам"
@@ -132,9 +114,13 @@ export function HistoryDrawer({
             />
           </label>
         </div>
-        <div id="entries" onScroll={() => setMenu(undefined)}>
+        <div
+          className={styles.entries}
+          ref={entries}
+          onScroll={() => setMenu(undefined)}
+        >
           {Object.values(groups).every((g) => !g.length) && (
-            <p className="nothing">
+            <p className={styles.nothing}>
               {query
                 ? "Ничего не найдено"
                 : "Здесь появятся сохранённые встречи"}
@@ -145,39 +131,43 @@ export function HistoryDrawer({
               rows.length > 0 && (
                 <section key={label}>
                   <h3>{label}</h3>
-                  {rows.map((m) => (
+                  {rows.map((meeting) => (
                     <div
-                      key={m.id}
+                      key={meeting.id}
                       className={
-                        "entry row " + (current === m.id ? "here" : "")
+                        styles.entry +
+                        " row " +
+                        (current === meeting.id ? styles.here : "")
                       }
                     >
-                      <button
-                        className="open grow"
+                      <Button
+                        className={styles.open + " grow"}
                         onClick={() => {
-                          open(m);
+                          open(meeting);
                           close();
                         }}
                       >
-                        {m.title}
+                        {meeting.title}
                         <small>
-                          {new Date(m.date).toLocaleString("ru", {
+                          {new Date(meeting.date).toLocaleString("ru", {
                             timeStyle: "short",
                             dateStyle: label === "Ранее" ? "short" : undefined,
                           })}{" "}
-                          · Задач — {m.tasks.length}
+                          · Задач — {meeting.tasks.length}
                         </small>
-                      </button>
-                      <button
-                        aria-label={"Действия — " + m.title}
-                        className="flat moreButton"
+                      </Button>
+                      <Button
+                        aria-label={"Действия — " + meeting.title}
+                        variant="flat"
+                        data-history-menu
+                        className={styles.moreButton}
                         onClick={(e) => {
-                          rename(m.title);
+                          rename(meeting.title);
                           setMenu(
-                            menu?.id === m.id
+                            menu?.id === meeting.id
                               ? undefined
                               : {
-                                  id: m.id,
+                                  id: meeting.id,
                                   mode: "menu",
                                   top: Math.max(
                                     8,
@@ -192,7 +182,7 @@ export function HistoryDrawer({
                         }}
                       >
                         •••
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </section>
@@ -200,18 +190,26 @@ export function HistoryDrawer({
           )}
         </div>
         {menu && item && (
-          <div className={"row options " + menu.mode} style={{ top: menu.top }}>
+          <div
+            data-history-menu
+            className={
+              "row " +
+              styles.options +
+              (menu.mode === "menu" ? " " + styles.menu : "")
+            }
+            style={{ top: menu.top }}
+          >
             {menu.mode === "menu" ? (
               <>
-                <button onClick={() => setMenu({ ...menu, mode: "rename" })}>
+                <Button onClick={() => setMenu({ ...menu, mode: "rename" })}>
                   Переименовать
-                </button>
-                <button
-                  className="danger"
+                </Button>
+                <Button
+                  className={styles.danger}
                   onClick={() => setMenu({ ...menu, mode: "remove" })}
                 >
                   Удалить
-                </button>
+                </Button>
               </>
             ) : (
               <>
@@ -226,7 +224,7 @@ export function HistoryDrawer({
                 ) : (
                   <p>Удалить встречу из истории?</p>
                 )}
-                <button
+                <Button
                   disabled={menu.mode === "rename" && !title.trim()}
                   onClick={async () => {
                     const next = { ...item, title: title.trim() };
@@ -244,22 +242,22 @@ export function HistoryDrawer({
                   }}
                 >
                   {menu.mode === "rename" ? "Сохранить" : "Удалить"}
-                </button>
-                <button onClick={() => setMenu(undefined)}>Отмена</button>
+                </Button>
+                <Button onClick={() => setMenu(undefined)}>Отмена</Button>
               </>
             )}
           </div>
         )}
-        <div className="drawerFoot">
-          <button
-            className="primary"
+        <div className={styles.drawerFoot}>
+          <Button
+            variant="primary"
             onClick={() => {
               reset();
               close();
             }}
           >
             ＋ Новая встреча
-          </button>
+          </Button>
           {history.warning || "История хранится только в этом браузере"}
         </div>
       </dialog>

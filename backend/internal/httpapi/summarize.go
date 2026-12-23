@@ -1,4 +1,4 @@
-package main
+package httpapi
 
 import (
 	"context"
@@ -10,40 +10,14 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"test-briefly/internal/ai"
 )
 
-type Task struct {
-	Title    string  `json:"title"`
-	Assignee *string `json:"assignee"`
-	Deadline *string `json:"deadline"`
-	Source   string  `json:"source"`
-}
-type Report struct {
-	Title   string `json:"title"`
-	Summary string `json:"summary"`
-	Tasks   []Task `json:"tasks"`
-}
+func NewHandler(summarize ai.Summarize) http.Handler { return &handler{summarize: summarize} }
 
-func (r Report) valid(text string) bool {
-	if strings.TrimSpace(r.Title) == "" || strings.TrimSpace(r.Summary) == "" || r.Tasks == nil {
-		return false
-	}
-	for _, t := range r.Tasks {
-		if strings.TrimSpace(t.Title) == "" || strings.TrimSpace(t.Source) == "" || !strings.Contains(text, t.Source) {
-			return false
-		}
-		for _, v := range []*string{t.Assignee, t.Deadline} {
-			if v != nil && (strings.TrimSpace(*v) == "" || !strings.Contains(text, *v)) {
-				return false
-			}
-		}
-	}
-	return true
-}
-
-type service func(context.Context, string) (Report, error)
 type handler struct {
-	summarize service
+	summarize ai.Summarize
 	mu        sync.Mutex
 	reset     time.Time
 	used      int
@@ -63,6 +37,7 @@ func (h *handler) allow() bool {
 	h.used++
 	return true
 }
+
 func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	typ, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
@@ -90,15 +65,15 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 55*time.Second)
 	defer cancel()
 	report, err := h.summarize(ctx, input.Text)
-	if errors.Is(err, errQuota) {
+	if errors.Is(err, ai.ErrQuota) {
 		w.WriteHeader(402)
 		return
 	}
-	if errors.Is(err, errLimited) {
+	if errors.Is(err, ai.ErrLimited) {
 		w.WriteHeader(429)
 		return
 	}
-	if errors.Is(err, errCredentials) {
+	if errors.Is(err, ai.ErrCredentials) {
 		w.WriteHeader(503)
 		return
 	}
@@ -106,7 +81,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(504)
 		return
 	}
-	if err != nil || !report.valid(input.Text) {
+	if err != nil || !report.Valid(input.Text) {
 		w.WriteHeader(502)
 		return
 	}

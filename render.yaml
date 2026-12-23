@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: test-briefly
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: AI_PROVIDER
+        value: abhibots
+      - key: AI_MODEL
+        value: claude-sonnet-5-6
+      - key: AI_API_KEY
+        sync: false

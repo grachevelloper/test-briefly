@@ -48,7 +48,7 @@ func TestNIM(t *testing.T) {
 }
 func TestProviderIsolation(t *testing.T) {
 	t.Setenv("AI_API_KEY", "  ")
-	for _, provider := range []string{"", "nvidia", "apirf", "openai"} {
+	for _, provider := range []string{"", "nvidia", "apirf", "openai", "abhibots"} {
 		t.Setenv("AI_PROVIDER", provider)
 		if configuredHandler().summarize != nil {
 			t.Fatal("missing key accepted", provider)

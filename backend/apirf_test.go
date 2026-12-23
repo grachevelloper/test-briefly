@@ -16,6 +16,8 @@ func TestAIConfiguration(t *testing.T) {
 	for _, tc := range []struct{ provider, model, want, url string }{
 		{"", "", "deepseek-flash", apirfEndpoint},
 		{"apirf", "custom", "custom", apirfEndpoint},
+		{"abhibots", "", "claude-sonnet-5-6", "https://opus.abhibots.com/v1/chat/completions"},
+		{"abhibots", "custom", "custom", abhiEndpoint},
 		{"nvidia", "", nimDefault, nimEndpoint},
 		{"openai", "", "gpt-5.4", "https://api.openai.com/v1/chat/completions"},
 	} {

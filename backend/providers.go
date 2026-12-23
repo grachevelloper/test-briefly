@@ -8,6 +8,8 @@ import (
 	"strings"
 )
 
+const abhiEndpoint = "https://opus.abhibots.com/v1/chat/completions"
+const abhiDefault = "claude-sonnet-5-6"
 const apirfEndpoint = "https://apirf.ru/api/v1/chat/completions"
 const apirfDefault = "deepseek-flash"
 
@@ -20,6 +22,8 @@ func configuredHandler() *handler {
 		return &handler{}
 	}
 	switch provider {
+	case "abhibots":
+		return promptHandler(abhiEndpoint, key, model, abhiDefault)
 	case "openai":
 		return newHandler(key, model)
 	case "", "apirf":
@@ -44,7 +48,7 @@ func promptChat(client *http.Client, endpoint, key, model string) service {
 		payload, err := json.Marshal(map[string]any{
 			"model": model, "max_tokens": 8192, "stream": false,
 			"messages": []map[string]string{
-				{"role": "system", "content": prompt + "\nВерни только JSON без Markdown, рассуждений и комментариев. Все поля обязательны. Схема JSON:\n" + schema},
+				{"role": "system", "content": prompt + "\nВерни только JSON без Markdown, рассуждений и комментариев. Все поля обязательны. Общие решения оставь в summary. В tasks включай только конкретные поручения. Срок цитируй без изменения падежа, например «в пятницу», а не «пятница». Схема JSON:\n" + schema},
 				{"role": "user", "content": text},
 			},
 		})

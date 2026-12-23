@@ -115,9 +115,12 @@ set +a
 pnpm --dir frontend check
 pnpm --dir frontend test
 (cd backend && go vet ./... && go test ./...)
+# Только при первом запуске или после обновления Playwright
 pnpm --dir frontend exec playwright install chromium
 pnpm --dir frontend exec playwright test
 ```
+
+В GitHub Actions тест использует Chrome из образа Ubuntu 24.04. Если Chrome уже установлен локально, можно пропустить установку Chromium и запустить тест командой `PLAYWRIGHT_CHANNEL=chrome pnpm --dir frontend exec playwright test`.
 
 </details>
 

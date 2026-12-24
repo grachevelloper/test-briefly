@@ -10,14 +10,12 @@ type Props = {
 export function MeetingTitle({ title, rename }: Props) {
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const words = title.split(" ");
   if (draft === null) {
     return (
-      <div className="row">
-        <h1>
-          {words.slice(0, -1).join(" ")} <em>{words.at(-1)}</em>
-        </h1>
+      <div className={styles.title}>
+        <h1>{title}</h1>&nbsp;
         <Button
+          className={styles.rename}
           variant="flat"
           aria-label="Переименовать встречу"
           title="Переименовать встречу"

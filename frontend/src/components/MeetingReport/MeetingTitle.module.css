@@ -1,3 +1,20 @@
+.title {
+  font-size: clamp(23px, 2.3vw, 30px);
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.title h1 {
+  display: inline;
+  font-size: inherit;
+  font-weight: 650;
+}
+.title .rename {
+  display: inline-flex;
+  vertical-align: middle;
+  transform: translateY(-0.1em);
+}
 .form {
   display: flex;
   align-items: center;

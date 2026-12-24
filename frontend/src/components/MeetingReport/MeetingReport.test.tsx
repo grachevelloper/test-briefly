@@ -26,7 +26,7 @@ it("keeps the original source after filtering tasks and clears it on a new filte
     ],
   };
   const { container } = render(
-    <MeetingReport meeting={meeting} edit={vi.fn()} />,
+    <MeetingReport meeting={meeting} edit={vi.fn()} rename={vi.fn()} />,
   );
   const filter = screen.getByRole("combobox", { name: "Исполнитель" });
   fireEvent.click(filter);

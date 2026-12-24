@@ -104,3 +104,52 @@ test("dragging a title selection outside the rename popup keeps it open", async 
   await expect(title).toBeHidden();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+for (const privateMode of [false, true]) {
+  test(`rename a ${privateMode ? "private" : "saved"} meeting from the report`, async ({
+    page,
+  }) => {
+    await page.route("**/api/summarize", (route) =>
+      route.fulfill({
+        json: { title: "Релиз", summary: "Выпуск в пятницу.", tasks: [] },
+      }),
+    );
+    await page.goto("/");
+    await page.getByText("Попробовать на примере").click();
+    if (privateMode) await page.getByRole("checkbox").check();
+    await page.getByText("Создать резюме").click();
+    const rename = page.getByRole("button", { name: "Переименовать встречу" });
+    const input = page.getByRole("textbox", { name: "Название встречи" });
+    await rename.click();
+    await input.fill("   ");
+    await expect(
+      page.getByRole("button", { name: "Сохранить" }),
+    ).toBeDisabled();
+    await input.press("Escape");
+    await rename.click();
+    await expect(input).toHaveValue("Релиз");
+    await input.fill("  План запуска  ");
+    await input.press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "План запуска",
+    );
+    const downloading = page.waitForEvent("download");
+    await page.getByText("Скачать .md").click();
+    const file = await downloading;
+    expect(file.suggestedFilename()).toBe("План запуска.md");
+    const history = page.getByRole("button", { name: /История/ });
+    await expect(history).toContainText(privateMode ? "0" : "1");
+    await page.reload();
+    await history.click();
+    const drawer = page.getByRole("dialog");
+    if (privateMode) {
+      await expect(
+        drawer.getByText("Здесь появятся сохранённые встречи"),
+      ).toBeVisible();
+    } else {
+      await expect(
+        drawer.getByRole("button", { name: /^План запуска/ }),
+      ).toBeVisible();
+    }
+  });
+}

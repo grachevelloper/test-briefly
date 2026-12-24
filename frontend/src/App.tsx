@@ -61,6 +61,15 @@ export function App() {
           <MeetingReport
             key={meeting.id}
             meeting={meeting}
+            rename={async (title) => {
+              const updated = { ...meeting, title };
+              if (!privateMode && !(await history.refresh(updated)))
+                return false;
+              setMeeting((current) =>
+                current?.id === meeting.id ? updated : current,
+              );
+              return true;
+            }}
             edit={() => {
               change(meeting.text);
               setEditing(true);

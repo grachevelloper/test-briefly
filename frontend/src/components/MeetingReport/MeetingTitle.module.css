@@ -1,0 +1,17 @@
+.form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.form input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 10px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  outline-color: var(--accent);
+}

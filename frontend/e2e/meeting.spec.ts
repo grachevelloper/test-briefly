@@ -155,3 +155,35 @@ for (const privateMode of [false, true]) {
     }
   });
 }
+
+test("long report titles keep the edit action beside the final line", async ({
+  page,
+}) => {
+  const title = "Обсуждение обновления дизайна главной страницы";
+  await page.route("**/api/summarize", (route) =>
+    route.fulfill({
+      json: { title, summary: "Обсудили макет.", tasks: [] },
+    }),
+  );
+  await page.goto("/");
+  await page.getByText("Попробовать на примере").click();
+  await page.getByText("Создать резюме").click();
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(title);
+  await expect(heading).toHaveCSS("text-transform", "none");
+  const pencil = page.getByRole("button", { name: "Переименовать встречу" });
+  for (const width of [1366, 960, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const last = await heading.evaluate((el) => {
+      const rect = Array.from(el.getClientRects()).at(-1)!;
+      return { right: rect.right, mid: rect.y + rect.height / 2 };
+    });
+    const button = await pencil.boundingBox();
+    if (!button) throw new Error("Missing edit button");
+    expect(Math.abs(button.y + button.height / 2 - last.mid)).toBeLessThan(8);
+    expect(Math.abs(button.x - last.right)).toBeLessThan(16);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+});

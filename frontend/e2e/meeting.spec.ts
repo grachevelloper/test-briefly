@@ -17,8 +17,18 @@ test("source and history survive a reload", async ({ page }) => {
     }),
   );
   await page.goto("/");
-  await page.getByText("Пример из ТЗ").click();
+  const newMeeting = page
+    .getByRole("banner")
+    .getByRole("button", { name: /Новая встреча/ });
+  await expect(newMeeting).toHaveCount(0);
+  const example = page.getByRole("button", { name: "Попробовать на примере" });
+  await example.click();
+  await expect(page.getByLabel("Текст встречи")).toHaveValue(
+    "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.",
+  );
+  await expect(example).toBeHidden();
   await page.getByText("Создать резюме").click();
+  await expect(newMeeting).toBeVisible();
   await page.getByText("Источник ↗").click();
   await expect(page.locator("mark")).toHaveText("Аня подготовит макет");
   await expect(page.getByRole("button", { name: /История/ })).toContainText(
@@ -26,6 +36,9 @@ test("source and history survive a reload", async ({ page }) => {
   );
   await page.reload();
   await page.getByRole("button", { name: /История/ }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: /Новая встреча/ }),
+  ).toBeVisible();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: /^Релиз/ })
@@ -33,6 +46,10 @@ test("source and history survive a reload", async ({ page }) => {
   await expect(
     page.getByText("Подготовить макет", { exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Изменить", exact: true }).click();
+  await newMeeting.click();
+  await expect(newMeeting).toHaveCount(0);
+  await expect(example).toBeVisible();
 });
 
 test("dragging a title selection outside the rename popup keeps it open", async ({

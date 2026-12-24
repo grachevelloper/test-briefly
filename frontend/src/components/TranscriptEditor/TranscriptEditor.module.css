@@ -1,21 +1,3 @@
-.eyebrow {
-  font: 600 11px/1.4 var(--mono);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--green);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 12px;
-}
-
-.eyebrow:before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  background: var(--accent);
-  display: inline-block;
-}
 .input {
   max-width: 820px;
   margin: 8vh auto 55px;
@@ -31,7 +13,7 @@
 .box {
   border: 1px solid #cecfd1;
   border-radius: 8px;
-  margin: 28px 0 20px;
+  margin: 28px 0 12px;
   overflow: hidden;
 }
 .box:focus-within {
@@ -67,20 +49,25 @@
 .error:not(:empty) {
   padding: 12px 0;
 }
-.samples {
-  gap: 10px;
+.options {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 28px;
 }
-.samples button {
-  font-weight: 500;
-  padding: 6px 10px;
-}
-.samples .chosen {
+.example {
+  padding: 5px 0;
+  background: none;
+  border: none;
   color: var(--green);
-  border-color: var(--accent);
-  background: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.example:hover {
+  background: none;
+  color: var(--accent);
 }
 .private {
   display: flex;
@@ -89,7 +76,6 @@
   cursor: pointer;
   font-size: 13px;
   color: var(--mut);
-  margin: -4px 0 22px;
 }
 .private input {
   accent-color: var(--accent);

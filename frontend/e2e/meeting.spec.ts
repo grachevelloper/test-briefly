@@ -29,6 +29,14 @@ test("source and history survive a reload", async ({ page }) => {
   await expect(example).toBeHidden();
   await page.getByText("Создать резюме").click();
   await expect(newMeeting).toBeVisible();
+  const filter = page.getByRole("combobox", { name: "Исполнитель" });
+  await filter.press("Enter");
+  await page.getByRole("option", { name: "Аня" }).click();
+  await expect(filter).toHaveText("Аня");
+  await filter.press("Enter");
+  await page.keyboard.press("Home");
+  await page.getByRole("option", { name: "Все исполнители" }).press("Enter");
+  await expect(filter).toHaveText("Все исполнители");
   await page.getByText("Источник ↗").click();
   await expect(page.locator("mark")).toHaveText("Аня подготовит макет");
   await expect(page.getByRole("button", { name: /История/ })).toContainText(

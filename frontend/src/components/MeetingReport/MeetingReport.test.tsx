@@ -29,11 +29,13 @@ it("keeps the original source after filtering tasks and clears it on a new filte
     <MeetingReport meeting={meeting} edit={vi.fn()} />,
   );
   const filter = screen.getByRole("combobox", { name: "Исполнитель" });
-  fireEvent.change(filter, { target: { value: "Борис" } });
+  fireEvent.click(filter);
+  fireEvent.click(screen.getByRole("option", { name: "Борис" }));
   fireEvent.click(screen.getByRole("button", { name: /Источник/ }));
   expect(container.querySelector("mark")?.textContent).toBe(
     "Борис проверит форму",
   );
-  fireEvent.change(filter, { target: { value: "Аня" } });
+  fireEvent.click(filter);
+  fireEvent.click(screen.getByRole("option", { name: "Аня" }));
   expect(container.querySelector("mark")).toBeNull();
 });

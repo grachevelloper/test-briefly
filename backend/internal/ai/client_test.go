@@ -87,3 +87,33 @@ func TestMissingFields(t *testing.T) {
 		t.Fatal("missing nullable fields accepted")
 	}
 }
+
+func TestWrappedReport(t *testing.T) {
+	const report = `{"title":"Встреча","summary":"Обсудили релиз","tasks":[{"title":"Проверить форму","source":"Аня проверит форму","assignee":"Аня","deadline":null}]}`
+	fence := "```json\n" + report + "\n```"
+	for _, content := range []string{
+		report,
+		fence,
+		"Here is the JSON output:\n\n" + fence,
+		"Итог:\n" + report,
+		"Ответ:\n```JSON\r\n" + report + "\r\n```\nГотово.",
+	} {
+		got, err := decodeReport(content)
+		if err != nil || !got.Valid("Аня проверит форму") || got.Valid("Аня проверит сайт") {
+			t.Errorf("unexpected report for %q: %v", content, err)
+		}
+	}
+	for _, content := range []string{
+		"plain text",
+		report + report,
+		fence + "\n" + fence,
+		"text\n```json\n" + report,
+		"Оценка:\n" + report + " trailing",
+		report + "\n" + fence,
+		"Ответ:\n```json\n{}\n```",
+	} {
+		if _, err := decodeReport(content); err == nil {
+			t.Errorf("accepted ambiguous or invalid report %q", content)
+		}
+	}
+}

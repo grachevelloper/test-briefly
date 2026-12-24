@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -26,9 +27,13 @@ func chat(ctx context.Context, client *http.Client, endpoint, key string, payloa
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := client.Do(req)
 	if err != nil {
+		slog.Warn("AI request failed", "reason", "transport")
 		return result, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		slog.Warn("AI request failed", "status", resp.StatusCode)
+	}
 	switch resp.StatusCode {
 	case 401, 403:
 		return result, ErrCredentials
@@ -47,13 +52,38 @@ func chat(ctx context.Context, client *http.Client, endpoint, key string, payloa
 		}
 	}
 	if json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&envelope) != nil || len(envelope.Choices) == 0 || envelope.Choices[0].Finish != "stop" {
+		slog.Warn("AI response rejected", "reason", "incomplete response")
 		return result, errors.New("incomplete response")
 	}
-	content := strings.TrimSpace(envelope.Choices[0].Message.Content)
-	if strings.HasPrefix(content, "```") && strings.HasSuffix(content, "```") && len(content) >= 6 {
-		content = strings.TrimSpace(strings.TrimPrefix(content[3:len(content)-3], "json"))
+	report, err := decodeReport(envelope.Choices[0].Message.Content)
+	if err != nil {
+		slog.Warn("AI response rejected", "reason", "invalid report format")
 	}
-	return decodeReport(content)
+	return report, err
+}
+
+// Some providers prepend commentary even when asked for JSON only.
+// Unwrap one complete block, rejecting multiple candidate objects.
+func reportContent(content string) string {
+	content = strings.TrimSpace(content)
+	if strings.HasPrefix(content, "{") {
+		return content
+	}
+	before, block, fenced := strings.Cut(content, "```")
+	if !fenced {
+		if i := strings.IndexByte(content, '{'); i >= 0 {
+			return content[i:]
+		}
+		return content
+	}
+	body, after, closed := strings.Cut(block, "```")
+	if !closed || strings.Contains(before, "{") || strings.Contains(after, "{") || strings.Contains(after, "```") {
+		return content
+	}
+	if len(body) >= 4 && strings.EqualFold(body[:4], "json") {
+		body = body[4:]
+	}
+	return strings.TrimSpace(body)
 }
 
 // Distinguish an explicit null from a missing field even without constrained decoding.
@@ -68,7 +98,7 @@ func decodeReport(content string) (meeting.Report, error) {
 			Deadline json.RawMessage
 		}
 	}
-	dec := json.NewDecoder(strings.NewReader(content))
+	dec := json.NewDecoder(strings.NewReader(reportContent(content)))
 	dec.DisallowUnknownFields()
 	if dec.Decode(&wire) != nil || dec.Decode(&struct{}{}) != io.EOF || wire.Tasks == nil {
 		return meeting.Report{}, errors.New("invalid report")

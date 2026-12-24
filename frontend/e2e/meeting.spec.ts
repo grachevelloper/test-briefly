@@ -79,7 +79,9 @@ test("dragging a title selection outside the rename popup keeps it open", async 
   await page.getByText("Создать резюме").click();
   await page.getByRole("button", { name: /История.*1/ }).click();
   await page.getByLabel("Действия — Релиз продукта").click();
-  await page.getByRole("button", { name: "Переименовать" }).click();
+  await page
+    .getByRole("button", { name: "Переименовать", exact: true })
+    .click();
 
   const title = page.getByLabel("Название встречи");
   await title.hover();

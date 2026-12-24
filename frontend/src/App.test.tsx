@@ -22,7 +22,7 @@ it("keeps input on failure and retries without submitting whitespace", async () 
   fireEvent.change(input, { target: { value: "   " } });
   fireEvent.click(screen.getByText("Создать резюме"));
   expect(request).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText("Без задач"));
+  fireEvent.click(screen.getByText("Попробовать на примере"));
   const value = input.value;
   fireEvent.click(screen.getByText("Создать резюме"));
   fireEvent.click(await screen.findByText("Повторить"));

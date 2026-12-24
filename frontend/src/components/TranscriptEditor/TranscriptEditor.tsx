@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
-import { examples } from "@/constants/examples";
+import { exampleTranscript } from "@/constants/exampleTranscript";
 import styles from "./TranscriptEditor.module.css";
 
 type Props = {
@@ -28,12 +28,10 @@ export function TranscriptEditor({
 }: Props) {
   return (
     <section className={styles.input}>
-      {onBack ? (
+      {onBack && (
         <Button disabled={pending} variant="flat" onClick={onBack}>
           ← Вернуться к итогам
         </Button>
-      ) : (
-        <div className={styles.eyebrow}>Новая встреча</div>
       )}
       <h1>Расшифровка встречи</h1>
       <p className="notice">
@@ -75,26 +73,25 @@ export function TranscriptEditor({
           </Button>
         </div>
       </div>
-      <label className={styles.private}>
-        <input
-          type="checkbox"
-          checked={privateMode}
-          disabled={pending}
-          onChange={(e) => setPrivate(e.target.checked)}
-        />
-        Не сохранять встречу в истории
-      </label>
-      <div className={styles.samples}>
-        {examples.map(([label, text]) => (
-          <Button
-            key={label}
+      <div className={styles.options}>
+        <label className={styles.private}>
+          <input
+            type="checkbox"
+            checked={privateMode}
             disabled={pending}
-            className={value === text ? styles.chosen : ""}
-            onClick={() => change(text)}
+            onChange={(e) => setPrivate(e.target.checked)}
+          />
+          Не сохранять встречу в истории
+        </label>
+        {!value.trim() && (
+          <Button
+            className={styles.example}
+            disabled={pending}
+            onClick={() => change(exampleTranscript)}
           >
-            {label}
+            Попробовать на примере
           </Button>
-        ))}
+        )}
       </div>
       <p className={"notice " + styles.privacy}>
         Перед отправкой текста ИИ-провайдеру удалите конфиденциальные данные.

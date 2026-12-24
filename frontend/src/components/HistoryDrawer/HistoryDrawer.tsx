@@ -22,6 +22,7 @@ export function HistoryDrawer({
 }: HistoryDrawerProps) {
   const entries = useRef<HTMLDivElement>(null);
   const drawer = useRef<HTMLDialogElement>(null);
+  const startedInMenu = useRef(false);
   const [query, search] = useState("");
   const [menu, setMenu] = useState<{
     id: string;
@@ -83,7 +84,14 @@ export function HistoryDrawer({
           if (menu) setMenu(undefined);
           else close();
         }}
+        onPointerDownCapture={(e) => {
+          startedInMenu.current = !!(e.target as Element).closest(
+            "[data-history-menu]",
+          );
+        }}
         onClick={(e) => {
+          // A drag from the title input can dispatch a click on the dialog.
+          if (e.detail > 0 && startedInMenu.current) return;
           if (
             e.target === drawer.current &&
             e.clientX >= drawer.current.getBoundingClientRect().right

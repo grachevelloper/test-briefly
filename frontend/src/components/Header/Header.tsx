@@ -13,14 +13,18 @@ export function Header(props: HistoryDrawerProps) {
           briefly<i>.</i>
         </div>
         <HistoryDrawer {...props} />
-        <div className="grow" />
-        <Button
-          variant="primary"
-          disabled={props.disabled}
-          onClick={props.reset}
-        >
-          ＋ Новая встреча
-        </Button>
+        {props.current && (
+          <>
+            <div className="grow" />
+            <Button
+              variant="primary"
+              disabled={props.disabled}
+              onClick={props.reset}
+            >
+              ＋ Новая встреча
+            </Button>
+          </>
+        )}
       </div>
     </header>
   );

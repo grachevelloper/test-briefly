@@ -86,6 +86,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(502)
 		return
 	}
+	report.RestoreEvidence(input.Text)
 	if !report.Valid(input.Text) {
 		slog.Warn("AI response rejected", "reason", "report validation failed")
 		w.WriteHeader(502)

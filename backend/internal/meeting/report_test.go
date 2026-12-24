@@ -24,3 +24,24 @@ func TestReportEvidence(t *testing.T) {
 		})
 	}
 }
+
+func TestRestoreEvidence(t *testing.T) {
+	const text = "🎯 Иван: Проверим сбой.\r\n\r\nАнна: Согласна. В пятницу обсудим план."
+	name, deadline := "анна", "в пятницу"
+	r := Report{Title: "План", Summary: "Проверка", Tasks: []Task{{Title: "Проверить", Source: "Иван: Проверим сбой. Анна: Согласна.", Assignee: &name, Deadline: &deadline}}}
+	r.RestoreEvidence(text)
+	if !r.Valid(text) || r.Tasks[0].Source != "Иван: Проверим сбой.\r\n\r\nАнна: Согласна." || name != "Анна" || deadline != "В пятницу" {
+		t.Fatal("original evidence not restored")
+	}
+	r.Tasks[0].Source = "Иван: Проверим сбой. В пятницу обсудим план."
+	r.RestoreEvidence(text)
+	if r.Valid(text) {
+		t.Fatal("accepted non-contiguous quote")
+	}
+	r.Tasks[0].Source = "Анна: Согласна."
+	deadline = "в четверг"
+	r.RestoreEvidence(text)
+	if r.Valid(text) {
+		t.Fatal("accepted invented deadline")
+	}
+}

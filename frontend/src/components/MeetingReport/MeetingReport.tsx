@@ -1,3 +1,4 @@
+import { MeetingTitle } from "./MeetingTitle";
 import { useState, useRef } from "react";
 import type { Meeting } from "@/models/meeting";
 import { Button } from "@/components/ui/Button";
@@ -9,9 +10,11 @@ import styles from "./MeetingReport.module.css";
 export function MeetingReport({
   meeting,
   edit,
+  rename,
 }: {
   meeting: Meeting;
   edit: () => void;
+  rename: (title: string) => Promise<boolean>;
 }) {
   const [selected, select] = useState<number | null>(null);
   const quote = useRef<HTMLElement>(null);
@@ -42,14 +45,15 @@ export function MeetingReport({
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
-  const words = meeting.title.split(" ");
   return (
     <>
       <div className={styles.hero}>
         <div className="grow">
-          <h1>
-            {words.slice(0, -1).join(" ")} <em>{words.at(-1)}</em>
-          </h1>
+          <MeetingTitle
+            key={meeting.title}
+            title={meeting.title}
+            rename={rename}
+          />
           <div className={styles.meta}>
             {new Date(meeting.date).toLocaleString("ru", {
               dateStyle: "long",

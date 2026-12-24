@@ -1,3 +1,4 @@
+import { AssigneeSelect } from "./AssigneeSelect";
 import type { Task } from "@/models/task";
 import { Button } from "@/components/ui/Button";
 import { useTaskFilter } from "@/hooks/useTaskFilter";
@@ -19,20 +20,14 @@ export function TaskList({ items, selected, onSelect, copy }: Props) {
         <span className={styles.count}>{tasks.length}</span>
         <span className="grow" />
         {items.length > 0 && (
-          <select
-            className={styles.filter}
-            aria-label="Исполнитель"
+          <AssigneeSelect
+            owners={owners}
             value={filter}
-            onChange={(e) => {
-              setFilter(e.target.value);
+            onChange={(owner) => {
+              setFilter(owner);
               onSelect(null);
             }}
-          >
-            <option value="">Все исполнители</option>
-            {owners.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
+          />
         )}
       </div>
       {tasks.length === 0 && (

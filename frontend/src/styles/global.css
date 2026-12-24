@@ -25,13 +25,11 @@ body {
   background: #b6edc4;
 }
 button,
-select,
 textarea {
   font: inherit;
   color: inherit;
 }
-button,
-select {
+button {
   cursor: pointer;
   background: white;
   font-size: 13px;
@@ -42,12 +40,10 @@ select {
   transition: background 0.16s;
   white-space: nowrap;
 }
-button:hover,
-select:hover {
+button:hover {
   background: #f3f5f3;
 }
 button:focus-visible,
-select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

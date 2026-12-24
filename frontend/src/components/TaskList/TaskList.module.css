@@ -11,13 +11,6 @@
   padding: 4px 8px;
   border-radius: 4px;
 }
-.filter {
-  padding: 6px 9px;
-  border-color: transparent;
-  color: var(--mut);
-  font-size: 13px;
-  max-width: 48%;
-}
 .task {
   overflow-wrap: anywhere;
   display: flex;
